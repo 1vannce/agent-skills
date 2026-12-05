@@ -1,0 +1,70 @@
+name: Upstream update
+
+# Once a week, refresh the copied skills from upstream and open (or refresh) a PR.
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: chore/upstream-update
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch upstream
+        run: node scripts/update.mjs
+      - name: Check for changes
+        id: diff
+        run: |
+          if git diff --quiet && [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      # PRs opened with GITHUB_TOKEN do not start the CI workflow, so run the checks here.
+      - name: Tests
+        if: steps.diff.outputs.changed == 'true'
+        run: node --test
+      - name: Private strings
+        if: steps.diff.outputs.changed == 'true'
+        run: node scripts/check-private.mjs
+      - name: Open or refresh the PR
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git fetch --quiet origin "$BRANCH" 2>/dev/null; then
+            # Someone else pushed to the bot branch: leave it alone.
+            if git log origin/main..FETCH_HEAD --format=%an | grep -qv '^github-actions\[bot\]$'; then
+              echo "::notice::$BRANCH has commits not made by this workflow. Skipping the push."
+              exit 0
+            fi
+            # Nothing new since last week's run.
+            if [ "$(git write-tree)" = "$(git rev-parse 'FETCH_HEAD^{tree}')" ]; then
+              echo "No change since the open PR."
+              exit 0
+            fi
+          fi
+          git switch -C "$BRANCH"
+          git commit -m "chore(skills): update copied skills from upstream"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr create --head "$BRANCH" --base main \
+              --title "chore(skills): update copied skills from upstream" \
+              --body "Weekly refresh by \`scripts/update.mjs\`. Tests and the private-strings check passed in the workflow run. Before merging, read the diff and check that upstream did not add calls to skills missing here (add them to \`upstream.json\`). Close and reopen this PR to run CI on all three OSes."
+          fi
