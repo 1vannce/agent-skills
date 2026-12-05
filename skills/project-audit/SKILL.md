@@ -67,4 +67,4 @@ Keep each finding short. If no issues are found in a category, say so with the s
 
 Offer to fix the confirmed bugs and quick fixes, and let the user pick which ones. Do not start fixing without their go-ahead. When the user wants to practice, suggest one or two findings they could fix themselves and give a hint instead of the full fix.
 
-If the user asks to save the report, write it as a Markdown file in the project (for example `docs/audit-YYYY-MM-DD.md`) only after confirming the location.
+If the user asks to save the report, write it to `.scratch/audit/<YYYY-MM-DD>.md` (add `-2`, `-3` if the file exists), never into a tracked path. Tell the user once: add `.scratch/` to the project's `.gitignore` unless they want these files committed.
