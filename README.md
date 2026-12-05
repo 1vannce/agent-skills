@@ -88,7 +88,7 @@ Any tool that reads the [Agent Skills](https://agentskills.io) folder format can
 
 ## Maintaining
 
-- `node scripts/update.mjs` refreshes the copied skills from upstream and bumps the pinned commits in `upstream.json`. It never commits. A weekly GitHub Action runs it and opens a PR when upstream changed.
+- `node scripts/update.mjs` refreshes the copied skills from upstream and bumps the pinned commits in `upstream.json`. It never commits. To add a skill, add it to `upstream.json` and run the script. A weekly GitHub Action runs it and opens a PR when upstream changed. The Action needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" turned on. It skips its branch once someone else pushes to it.
 - `node --test` runs the tests. CI runs them on Ubuntu, macOS, and Windows.
 - Rules for agents working in this repo are in [AGENTS.md](AGENTS.md).
 

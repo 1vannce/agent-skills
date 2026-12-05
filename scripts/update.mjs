@@ -3,7 +3,7 @@
 // Overwrites each copied skill folder with upstream's files at the newest commit,
 // records that commit in upstream.json, and leaves the diff for you to review.
 // It never commits. Set GITHUB_TOKEN or GH_TOKEN to avoid API rate limits.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, normalize, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { REPO_ROOT, UsageError, isMain, run } from './lib.mjs';
@@ -25,7 +25,7 @@ function githubClient(fetchImpl = fetch) {
   };
   return {
     async latestCommit(repo, branch) {
-      return (await (await get(`https://api.github.com/repos/${repo}/commits/${branch}`)).json()).sha;
+      return (await (await get(`https://api.github.com/repos/${repo}/commits/${encodeURIComponent(branch)}`)).json()).sha;
     },
     async tree(repo, commit) {
       const body = await (await get(`https://api.github.com/repos/${repo}/git/trees/${commit}?recursive=1`)).json();
@@ -63,17 +63,21 @@ export async function update({ root = REPO_ROOT, check = false, only, client = g
   for (const [id, source] of Object.entries(config.sources)) {
     if (only && id !== only) continue;
     const latest = await client.latestCommit(source.repo, source.branch);
-    if (latest === source.commit) {
+    const all = Object.entries(config.skills).filter(([, s]) => s.source === id);
+    // A skill newly added to upstream.json has no folder yet: fetch it even when the source is current.
+    const missing = all.filter(([name]) => !existsSync(join(root, 'skills', name)));
+    if (latest === source.commit && !missing.length) {
       log(`${id}: up to date at ${latest.slice(0, 7)}`);
       continue;
     }
-    log(`${id}: ${source.commit.slice(0, 7)} -> ${latest.slice(0, 7)}`);
+    if (latest === source.commit) log(`${id}: up to date, adding ${missing.map(([n]) => n).join(', ')}`);
+    else log(`${id}: ${source.commit.slice(0, 7)} -> ${latest.slice(0, 7)}`);
     changed++;
     if (check) continue;
 
     const tree = await client.tree(source.repo, latest);
-    const skills = Object.entries(config.skills).filter(([, s]) => s.source === id);
-    // Fetch everything first so a failed download leaves the repo unchanged.
+    const skills = latest === source.commit ? missing : all;
+    // Fetch everything first so a failed download leaves this source unchanged.
     const staged = [];
     for (const [name, skill] of skills) {
       const files = skillFiles(tree, skill.path);
@@ -91,10 +95,11 @@ export async function update({ root = REPO_ROOT, check = false, only, client = g
       }
       log(`  refreshed ${name} (${contents.length} files)`);
     }
+    // Save the pin right away, so a later source failing cannot leave these files and their pin out of step.
     source.commit = latest;
+    writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
   }
 
-  if (!check && changed) writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
   if (!changed) log('Nothing to update.');
   else if (check) log(`${changed} source(s) have newer commits. Run without --check to update.`);
   else log('Done. Review with `git diff`, check that upstream did not add calls to skills missing here, then commit.');

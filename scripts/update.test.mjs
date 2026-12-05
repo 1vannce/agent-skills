@@ -76,6 +76,36 @@ test('a skill missing upstream stops the update before any write', async () => {
   }
 });
 
+test('a skill added to upstream.json is fetched even when the source is current', async () => {
+  const root = fakeRepo();
+  try {
+    const config = JSON.parse(readFileSync(join(root, 'upstream.json'), 'utf8'));
+    config.sources.up.commit = 'new';
+    config.skills.y = { source: 'up', path: 'skills/y' };
+    writeFileSync(join(root, 'upstream.json'), JSON.stringify(config));
+    assert.equal(await update({ root, client, log: () => {} }), 1);
+    assert.equal(readFileSync(join(root, 'skills', 'y', 'SKILL.md'), 'utf8'), 'other');
+    assert.equal(readFileSync(join(root, 'skills', 'x', 'SKILL.md'), 'utf8'), 'old', 'current skills untouched');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('a later source failing keeps the earlier source and its pin in step', async () => {
+  const root = fakeRepo();
+  try {
+    const config = JSON.parse(readFileSync(join(root, 'upstream.json'), 'utf8'));
+    config.sources.down = { repo: 'o/broken', branch: 'main', commit: 'old' };
+    writeFileSync(join(root, 'upstream.json'), JSON.stringify(config));
+    const flaky = { ...client, latestCommit: async (repo) => (repo === 'o/broken' ? Promise.reject(new Error('offline')) : 'new') };
+    await assert.rejects(update({ root, client: flaky, log: () => {} }), /offline/);
+    assert.equal(readFileSync(join(root, 'skills', 'x', 'SKILL.md'), 'utf8'), 'new');
+    assert.equal(JSON.parse(readFileSync(join(root, 'upstream.json'), 'utf8')).sources.up.commit, 'new');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test('up to date sources are left alone', async () => {
   const root = fakeRepo();
   try {

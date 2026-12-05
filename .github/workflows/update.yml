@@ -47,8 +47,20 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -C "$BRANCH"
           git add -A
+          if git fetch --quiet origin "$BRANCH" 2>/dev/null; then
+            # Someone else pushed to the bot branch: leave it alone.
+            if git log origin/main..FETCH_HEAD --format=%an | grep -qv '^github-actions\[bot\]$'; then
+              echo "::notice::$BRANCH has commits not made by this workflow. Skipping the push."
+              exit 0
+            fi
+            # Nothing new since last week's run.
+            if [ "$(git write-tree)" = "$(git rev-parse 'FETCH_HEAD^{tree}')" ]; then
+              echo "No change since the open PR."
+              exit 0
+            fi
+          fi
+          git switch -C "$BRANCH"
           git commit -m "chore(skills): update copied skills from upstream"
           git push --force origin "$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
