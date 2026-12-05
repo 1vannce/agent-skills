@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Copies skills from this repo into the folders Claude Code, Codex, GitHub Copilot,
-// and Antigravity CLI read. Run it again after `git pull` to update.
+// and Antigravity read. Run it again after `git pull` to update.
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -35,7 +35,7 @@ Options:
   -h, --help        Show this help
 
 Personal folders: ~/.claude/skills (Claude Code), ~/.agents/skills (Codex, Copilot),
-~/.gemini/config/skills (Antigravity CLI). Project folders: .claude/skills and .agents/skills.
+~/.gemini/config/skills (Antigravity). Project folders: .claude/skills and .agents/skills.
 Codex and Copilot share a folder, so installing for one installs for both.
 
 A folder that this script did not create is never overwritten. A folder it did create

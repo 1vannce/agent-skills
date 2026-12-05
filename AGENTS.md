@@ -1,6 +1,6 @@
 # agent-skills
 
-Public repo of agent skills for Claude Code, Codex, GitHub Copilot, and Antigravity CLI. Anything committed here is public.
+Public repo of agent skills for Claude Code, Codex, GitHub Copilot, and Antigravity. Anything committed here is public.
 
 ## Layout
 
