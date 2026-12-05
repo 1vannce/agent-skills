@@ -7,7 +7,7 @@ Public repo of agent skills for Claude Code, Codex, Gemini CLI, and GitHub Copil
 - `skills/<name>/SKILL.md`: one folder per skill, flat. YAML frontmatter with `name` (same as the folder) and `description`.
 - `upstream.json`: source repo, path, and pinned commit for every skill copied from upstream.
 - `ATTRIBUTION.md`: credits and upstream license text. Says which skills are original to this repo.
-- `scripts/`: zero-dependency Node 18+ scripts (`.mjs`). Tests sit next to them as `*.test.mjs`.
+- `scripts/`: zero-dependency Node 22+ scripts (`.mjs`). Tests sit next to them as `*.test.mjs`.
 
 ## Rules
 
