@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -146,6 +146,36 @@ test('uninstall --prune removes skills the repo no longer has', () => {
     node('uninstall.mjs', ['--home', home, '--tool', 'claude', '--prune']);
     assert.ok(!existsSync(join(dir, 'old-skill')));
     assert.ok(existsSync(join(dir, 'why')));
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('runs when started through a symlinked folder', () => {
+  const tmp = tempHome();
+  try {
+    const link = join(tmp, 'link');
+    symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link, 'junction');
+    const out = execFileSync(process.execPath, [join(link, 'scripts', 'install.mjs'), '--list'], { encoding: 'utf8' });
+    assert.match(out, /grill-me/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('empty or mixed lists are usage errors', () => {
+  for (const args of [['--skill', ''], ['--skill', ','], ['--print', 'all,tdd'], ['--dir', '.'], ['--tool', ',']]) {
+    const r = spawnSync(process.execPath, [script('install.mjs'), ...args], { encoding: 'utf8' });
+    assert.equal(r.status, 2, `install ${args.join(' ')}`);
+  }
+});
+
+test('uninstall exits 1 when a named skill was not installed', () => {
+  const home = tempHome();
+  try {
+    const r = spawnSync(process.execPath, [script('uninstall.mjs'), '--home', home, 'typo-name'], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /typo-name/);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

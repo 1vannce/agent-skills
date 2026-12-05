@@ -4,12 +4,12 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import {
   MARKER,
   SKILLS_DIR,
   TOOLS,
   UsageError,
+  isMain,
   isManaged,
   listSkills,
   readDependencies,
@@ -31,11 +31,16 @@ Options:
   --print <skill>   Print a skill's text to paste instead of installing ("all" for every skill)
   --dry-run         Show what would change without writing anything
   --list            List the skills in this repo
+  --home <path>     Use this folder instead of your home folder
   -h, --help        Show this help
 
 Personal folders: ~/.claude/skills (Claude Code), ~/.agents/skills (Codex, Copilot),
 ~/.gemini/config/skills (Antigravity CLI). Project folders: .claude/skills and .agents/skills.
-A folder that this script did not create is never overwritten.`;
+Codex and Copilot share a folder, so installing for one installs for both.
+
+A folder that this script did not create is never overwritten. A folder it did create
+is replaced on every run, so edits you make inside it are lost. Copy a skill to a new
+name before changing it.`;
 
 export function parse(argv) {
   const { values } = parseArgs({
@@ -48,7 +53,7 @@ export function parse(argv) {
       print: { type: 'string' },
       'dry-run': { type: 'boolean', default: false },
       list: { type: 'boolean', default: false },
-      home: { type: 'string' }, // for tests
+      home: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -105,13 +110,16 @@ async function main(argv) {
 
   const deps = readDependencies();
   if (opts.print !== undefined) {
-    const names = opts.print === 'all' ? [] : splitList(opts.print);
-    if (opts.print !== 'all' && !names.length) throw new UsageError('--print needs a skill name or "all".');
-    const skills = opts.print === 'all' ? available : chooseSkills(names, available, deps);
+    const names = splitList(opts.print);
+    if (!names.length) throw new UsageError('--print needs a skill name or "all".');
+    if (names.includes('all') && names.length > 1) throw new UsageError('Use --print all on its own, or list skill names.');
+    const skills = names[0] === 'all' ? available : chooseSkills(names, available, deps);
     return process.stdout.write(printable(skills));
   }
 
-  const skills = chooseSkills(splitList(opts.skill), available, deps);
+  const names = splitList(opts.skill);
+  if (opts.skill !== undefined && !names.length) throw new UsageError('--skill needs at least one skill name.');
+  const skills = chooseSkills(names, available, deps);
   const tools = opts.tool ? splitList(opts.tool) : Object.keys(TOOLS);
   const dirs = targetDirs(tools, { project: opts.project, dir: opts.dir, home: opts.home });
   const { installed, skipped } = install(skills, dirs, { dryRun: opts['dry-run'] });
@@ -119,4 +127,4 @@ async function main(argv) {
   if (skipped.length) console.log('Skipped folders already exist and were not made by this script. Rename or remove them to install.');
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) run(main);
+if (isMain(import.meta.url)) run(main);

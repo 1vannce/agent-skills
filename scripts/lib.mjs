@@ -1,5 +1,5 @@
 // Shared helpers for install.mjs and uninstall.mjs.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,8 +22,10 @@ export const TOOLS = {
 
 // Returns the unique folders to write for the chosen tools.
 // scope: { project: boolean, dir: string, home: string }
-export function targetDirs(tools, { project = false, dir = process.cwd(), home = homedir() } = {}) {
-  const base = project ? resolve(dir) : home;
+export function targetDirs(tools, { project = false, dir, home } = {}) {
+  if (dir !== undefined && !project) throw new UsageError('--dir only works with --project.');
+  if (!tools.length) throw new UsageError('--tool needs at least one tool name.');
+  const base = project ? resolve(dir ?? process.cwd()) : (home ?? homedir());
   const dirs = new Set();
   for (const tool of tools) {
     const entry = TOOLS[tool];
@@ -69,6 +71,17 @@ export function splitList(value) {
 
 export function isManaged(folder) {
   return existsSync(join(folder, MARKER));
+}
+
+// True when this module is the script node was started with. Resolves symlinks,
+// since import.meta.url is resolved but process.argv[1] is not.
+export function isMain(metaUrl) {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(metaUrl)) === realpathSync(process.argv[1]);
+  } catch {
+    return false;
+  }
 }
 
 // Runs main() and turns a UsageError into a short message and exit code 2.

@@ -2,10 +2,9 @@
 // Removes skills that install.mjs put in place. Folders without the marker file
 // (skills you made or installed another way) are never touched.
 import { readdirSync, rmSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
-import { TOOLS, UsageError, isManaged, listSkills, run, splitList, targetDirs } from './lib.mjs';
+import { TOOLS, UsageError, isMain, isManaged, listSkills, run, splitList, targetDirs } from './lib.mjs';
 
 const HELP = `Usage: node scripts/uninstall.mjs [skill...] [options]
 
@@ -18,7 +17,10 @@ Options:
   --project         Look in the current project instead of your home folder
   --dir <path>      Project folder for --project (default: current folder)
   --dry-run         Show what would be removed without removing anything
-  -h, --help        Show this help`;
+  --home <path>     Use this folder instead of your home folder
+  -h, --help        Show this help
+
+Codex and Copilot share ~/.agents/skills, so removing for one removes for both.`;
 
 export function parse(argv) {
   const { values, positionals } = parseArgs({
@@ -31,7 +33,7 @@ export function parse(argv) {
       project: { type: 'boolean', default: false },
       dir: { type: 'string' },
       'dry-run': { type: 'boolean', default: false },
-      home: { type: 'string' }, // for tests
+      home: { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false },
     },
   });
@@ -59,14 +61,21 @@ async function main(argv) {
   const dirs = targetDirs(tools, { project: opts.project, dir: opts.dir, home: opts.home });
   const repoSkills = listSkills();
   let count = 0;
+  const matched = new Set();
   for (const dir of dirs) {
     for (const folder of findRemovable(dir, { ...opts, repoSkills })) {
       console.log(`${opts['dry-run'] ? 'would remove' : 'remove'} ${folder}`);
       if (!opts['dry-run']) rmSync(folder, { recursive: true, force: true });
+      matched.add(basename(folder));
       count++;
     }
   }
   console.log(`\n${opts['dry-run'] ? 'Would remove' : 'Removed'} ${count}.`);
+  const missing = opts.names.filter((n) => !matched.has(n));
+  if (missing.length) {
+    console.error(`Not found as an installed skill (or not made by install.mjs): ${missing.join(', ')}`);
+    process.exitCode = 1;
+  }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) run(main);
+if (isMain(import.meta.url)) run(main);
