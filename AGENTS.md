@@ -1,6 +1,6 @@
 # agent-skills
 
-Public repo of agent skills for Claude Code, Codex, Gemini CLI, and GitHub Copilot. Anything committed here is public.
+Public repo of agent skills for Claude Code, Codex, GitHub Copilot, and Antigravity CLI. Anything committed here is public.
 
 ## Layout
 
@@ -15,7 +15,7 @@ Public repo of agent skills for Claude Code, Codex, Gemini CLI, and GitHub Copil
 - A new copied skill also needs every upstream skill it calls, an `upstream.json` entry, and a row in `ATTRIBUTION.md`.
 - Original skills must not mention personal setups: no absolute user paths, private repos, names, or emails.
 - Scripts must run on macOS, Linux, and Windows. Use `node:path` and `node:os`, never hard-coded separators or shell commands.
-- Install and uninstall only touch folders that hold the `.agent-skills` marker file.
+- Install and uninstall only touch folders that hold the `.agent-skills` marker file. Folder targets per tool live in `TOOLS` in `scripts/lib.mjs`.
 
 ## Commands
 
