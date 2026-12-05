@@ -1,0 +1,180 @@
+{
+  "sources": {
+    "mattpocock": {
+      "repo": "mattpocock/skills",
+      "branch": "main",
+      "commit": "4536c43243015826ff5a107fa6379f3f2419ae6c"
+    },
+    "pstack": {
+      "repo": "cursor/plugins",
+      "branch": "main",
+      "commit": "a19705b938adff9da71d626b13e8c7901370f8ef"
+    }
+  },
+  "skills": {
+    "code-review": {
+      "source": "mattpocock",
+      "path": "skills/engineering/code-review"
+    },
+    "codebase-design": {
+      "source": "mattpocock",
+      "path": "skills/engineering/codebase-design"
+    },
+    "diagnosing-bugs": {
+      "source": "mattpocock",
+      "path": "skills/engineering/diagnosing-bugs"
+    },
+    "domain-modeling": {
+      "source": "mattpocock",
+      "path": "skills/engineering/domain-modeling"
+    },
+    "grill-with-docs": {
+      "source": "mattpocock",
+      "path": "skills/engineering/grill-with-docs"
+    },
+    "implement": {
+      "source": "mattpocock",
+      "path": "skills/engineering/implement"
+    },
+    "implement-spec": {
+      "source": "mattpocock",
+      "path": "skills/engineering/implement-spec"
+    },
+    "pr": {
+      "source": "mattpocock",
+      "path": "skills/engineering/pr"
+    },
+    "prototype": {
+      "source": "mattpocock",
+      "path": "skills/engineering/prototype"
+    },
+    "research": {
+      "source": "mattpocock",
+      "path": "skills/engineering/research"
+    },
+    "setup-matt-pocock-skills": {
+      "source": "mattpocock",
+      "path": "skills/engineering/setup-matt-pocock-skills"
+    },
+    "tdd": {
+      "source": "mattpocock",
+      "path": "skills/engineering/tdd"
+    },
+    "to-spec": {
+      "source": "mattpocock",
+      "path": "skills/engineering/to-spec"
+    },
+    "to-tickets": {
+      "source": "mattpocock",
+      "path": "skills/engineering/to-tickets"
+    },
+    "triage": {
+      "source": "mattpocock",
+      "path": "skills/engineering/triage"
+    },
+    "wizard": {
+      "source": "mattpocock",
+      "path": "skills/engineering/wizard"
+    },
+    "git-guardrails-claude-code": {
+      "source": "mattpocock",
+      "path": "skills/misc/git-guardrails-claude-code"
+    },
+    "setup-pre-commit": {
+      "source": "mattpocock",
+      "path": "skills/misc/setup-pre-commit"
+    },
+    "grill-me": {
+      "source": "mattpocock",
+      "path": "skills/productivity/grill-me"
+    },
+    "grilling": {
+      "source": "mattpocock",
+      "path": "skills/productivity/grilling"
+    },
+    "handoff": {
+      "source": "mattpocock",
+      "path": "skills/productivity/handoff"
+    },
+    "arena": {
+      "source": "pstack",
+      "path": "pstack/skills/arena"
+    },
+    "blast-radius": {
+      "source": "pstack",
+      "path": "pstack/skills/blast-radius"
+    },
+    "correct": {
+      "source": "pstack",
+      "path": "pstack/skills/correct"
+    },
+    "how": {
+      "source": "pstack",
+      "path": "pstack/skills/how"
+    },
+    "unslop": {
+      "source": "pstack",
+      "path": "pstack/skills/unslop"
+    },
+    "why": {
+      "source": "pstack",
+      "path": "pstack/skills/why"
+    }
+  },
+  "dependencies": {
+    "code-review": [
+      "setup-matt-pocock-skills"
+    ],
+    "grill-me": [
+      "grilling"
+    ],
+    "grill-with-docs": [
+      "grilling",
+      "domain-modeling"
+    ],
+    "implement": [
+      "tdd",
+      "code-review"
+    ],
+    "implement-spec": [
+      "to-spec",
+      "to-tickets",
+      "tdd",
+      "code-review",
+      "setup-matt-pocock-skills"
+    ],
+    "setup-matt-pocock-skills": [
+      "triage"
+    ],
+    "tdd": [
+      "codebase-design",
+      "code-review"
+    ],
+    "to-spec": [
+      "setup-matt-pocock-skills",
+      "triage"
+    ],
+    "to-tickets": [
+      "setup-matt-pocock-skills",
+      "triage"
+    ],
+    "triage": [
+      "setup-matt-pocock-skills",
+      "domain-modeling",
+      "grilling"
+    ],
+    "blast-radius": [
+      "arena",
+      "how",
+      "unslop",
+      "why"
+    ],
+    "project-audit": [
+      "codebase-design"
+    ]
+  },
+  "notes": {
+    "arena": "Written for Cursor. It also reads ~/.cursor/rules/pstack-models.mdc and the pstack skills poteto-mode and three principle-* skills, which are not copied here.",
+    "setup-matt-pocock-skills": "Mentions improve-codebase-architecture and wayfinder, which are not copied here."
+  }
+}
