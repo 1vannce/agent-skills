@@ -12,7 +12,7 @@ Written for this repo, MIT, see [LICENSE](LICENSE):
 ## Matt Pocock's skills
 
 - Source: https://github.com/mattpocock/skills
-- Skills: `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `git-guardrails-claude-code`, `grill-me`, `grill-with-docs`, `grilling`, `handoff`, `implement`, `implement-spec`, `pr`, `prototype`, `research`, `setup-matt-pocock-skills`, `setup-pre-commit`, `tdd`, `to-spec`, `to-tickets`, `triage`, `wizard`
+- Skills: `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `git-guardrails-claude-code`, `grill-me`, `grill-with-docs`, `grilling`, `handoff`, `implement`, `implement-spec`, `pr`, `prototype`, `research`, `setup-matt-pocock-skills`, `tdd`, `to-spec`, `to-tickets`, `triage`, `wizard`
 - `pr` carries its own `CREDITS.md` for the parts that come from Dex Horthy's `show-me` skill.
 
 MIT License
