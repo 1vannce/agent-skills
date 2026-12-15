@@ -8,7 +8,7 @@ Most skills are copied unchanged from [Matt Pocock's skills](https://github.com/
 
 | From | Skills |
 |---|---|
-| Matt Pocock | `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `git-guardrails-claude-code`, `grill-me`, `grill-with-docs`, `grilling`, `handoff`, `implement`, `implement-spec`, `pr`, `prototype`, `research`, `setup-matt-pocock-skills`, `setup-pre-commit`, `tdd`, `to-spec`, `to-tickets`, `triage`, `wizard` |
+| Matt Pocock | `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `git-guardrails-claude-code`, `grill-me`, `grill-with-docs`, `grilling`, `handoff`, `implement`, `implement-spec`, `pr`, `prototype`, `research`, `setup-matt-pocock-skills`, `tdd`, `to-spec`, `to-tickets`, `triage`, `wizard` |
 | pstack | `arena`, `blast-radius`, `correct`, `how`, `unslop`, `why` |
 | Original | `bootstrap-project-instructions`, `project-audit` |
 

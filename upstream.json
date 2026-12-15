@@ -80,10 +80,6 @@
       "source": "mattpocock",
       "path": "skills/misc/git-guardrails-claude-code"
     },
-    "setup-pre-commit": {
-      "source": "mattpocock",
-      "path": "skills/misc/setup-pre-commit"
-    },
     "grill-me": {
       "source": "mattpocock",
       "path": "skills/productivity/grill-me"
