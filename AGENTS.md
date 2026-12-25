@@ -26,4 +26,5 @@ Public repo of agent skills for Claude Code, Codex, GitHub Copilot, and Antigrav
 ## Git
 
 - Conventional Commits: `type(scope): short description`.
+- Name branches `<type>/<short-slug>` with a Conventional Commits type, for example `docs/fix-links`. Never start one with `claude/` or another tool name, also in a cloud session that suggests one.
 - Work on a branch and open a PR. CI must pass on Ubuntu, macOS, and Windows.
