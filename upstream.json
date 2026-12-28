@@ -3,12 +3,12 @@
     "mattpocock": {
       "repo": "mattpocock/skills",
       "branch": "main",
-      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+      "commit": "a4351dd7ce7ab86cc94a183efb05abaccbae2470"
     },
     "pstack": {
       "repo": "cursor/plugins",
       "branch": "main",
-      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3"
+      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1"
     }
   },
   "skills": {
